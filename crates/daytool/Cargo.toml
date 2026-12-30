@@ -1,0 +1,11 @@
+[package]
+name = "daytool"
+version.workspace = true
+edition.workspace = true
+publish = false
+[dependencies]
+od-core = { path = "../core" }
+od-store = { path = "../store", features = ["dev-ai"] }
+serde_json = "=1.0.145"
+zip = { version = "=6.0.0", default-features = false, features = ["deflate"] }
+tiny_http = "=0.12.0"

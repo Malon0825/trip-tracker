@@ -1,0 +1,1 @@
+{"name":"our-days-relay","private":true,"version":"0.1.0","type":"module","scripts":{"local":"wrangler d1 migrations apply our-days --local && wrangler dev --local --ip 0.0.0.0 --port 8787","setup":"wrangler d1 migrations apply our-days --remote","deploy":"wrangler deploy"},"devDependencies":{"@cloudflare/workers-types":"4.20260702.1","typescript":"5.9.3","wrangler":"4.172.1"}}

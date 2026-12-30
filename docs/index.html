@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Days: a diary for two that writes itself</title>
+<meta name="description" content="A private Android diary for couples. Both phones notice where you go, join your routes when you meet, and have the day ready when you open it.">
+<meta name="theme-color" content="#f6e9e6">
+<meta property="og:title" content="Our Days"><meta property="og:description" content="Your days together, saved by themselves."><meta property="og:type" content="website"><meta property="og:url" content="https://malon0825.github.io/trip-tracker/"><meta property="og:image" content="https://malon0825.github.io/trip-tracker/img/share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/heart.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add("js");try{if(localStorage.theme==="pink")document.documentElement.classList.add("pink")}catch{}</script>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i></div>
+<header class="top glass wrap">
+  <a class="name" href="#top"><img src="img/heart.svg" width="28" height="28" alt="">Our Days</a>
+  <nav aria-label="Main"><a href="#day">One day</a><a href="#private">Privacy</a><a href="https://github.com/Malon0825/trip-tracker">Code</a></nav>
+  <a class="btn pri" href="#get">Get the app</a>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <div class="words">
+      <h1>Your days together, saved by themselves.</h1>
+      <p class="lead">Our Days is a private diary for two. Both phones notice where you go, join your routes when you meet, and have the day ready when you open it.</p>
+      <div class="pick" role="group" aria-label="Choose your colour">
+        <button class="sw glass" data-w="red" aria-pressed="true"><i style="background:#d3122f"></i>I’m red</button>
+        <button class="sw glass" data-w="pink" aria-pressed="false"><i style="background:#ff7ab8"></i>I’m pink</button>
+      </div>
+      <div class="acts"><a class="btn pri" href="https://github.com/Malon0825/trip-tracker/releases/download/v0.2.9/OurDays-0.2.9.apk">Download for Android</a><a class="btn" href="#day">Follow one day</a></div>
+      <p class="fine">Version 0.2.9, 41 MB, for Android 10 or newer.</p>
+    </div>
+    <div class="live">
+      <div class="phone"><div class="scr" id="scr">
+        <img data-i="day" src="img/red/day.webp" width="720" height="1558" alt="The Day screen: a map with a red and a pink route, a heart where Sam picked Mia up, the day’s title and a photo.">
+        <canvas id="cv" width="640" height="1385" hidden></canvas>
+        <button class="hit" id="play" aria-label="Play the day" hidden></button>
+        <input class="rng" id="rng" type="range" min="0" max="30" value="30" aria-label="Move through the day" hidden>
+      </div></div>
+      <p class="tip" id="tip" hidden>Drag the slider on the phone. It works.</p>
+    </div>
+  </section>
+
+  <section class="day wrap" id="day">
+    <header class="rise"><h2>One Wednesday, start to finish</h2><p class="lead">Red is Sam. Pink is Mia. Neither of them opened the app until they were home.</p></header>
+
+    <div class="stop apart">
+      <div class="rail" aria-hidden="true"><b class="r"></b><b class="p"></b><i class="pin r"></i><i class="pin p"></i></div>
+      <div class="say rise"><span class="time">8:00</span><h2>You leave, and it notices</h2><p>The phone senses the drive and starts recording. When you stop, GPS turns off again. There is nothing to tap, and a notification always shows when it’s recording.</p></div>
+      <div class="see rise"><div class="phone"><div class="scr"><img loading="lazy" data-i="tall" src="img/red/tall.webp" width="720" height="1558" alt="The day as a timeline: Mia left home at 8:00, Left home at 5:10, Picked Mia up at 5:25."></div></div></div>
+    </div>
+
+    <div class="stop near meet">
+      <div class="rail" aria-hidden="true"><svg class="j" viewBox="0 0 78 112" preserveAspectRatio="none" fill="none" stroke-width="7"><path d="M15.500 0C15.500 70 33.500 50 33.500 112" stroke="#d3122f"/><path d="M59.500 0C59.500 70 40.500 50 40.500 112" stroke="#ff7ab8"/></svg><b class="r"></b><b class="p"></b><img class="hrt" src="img/heart.svg" alt=""></div>
+      <div class="say rise"><span class="time">5:25</span><h2>You meet, and two routes become one</h2><p>When both phones are close and moving together, the app works out that it was a pickup, who picked up whom, and whether it was early, late or right on time.</p></div>
+      <div class="see rise"><div class="cut"><img loading="lazy" data-i="meet" src="img/red/meet.webp" width="780" height="720" alt="Close-up of the map: the red and pink routes meet at a heart at Brightwater Tower."></div></div>
+    </div>
+
+    <div class="stop near">
+      <div class="rail" aria-hidden="true"><b class="r"></b><b class="p"></b><i class="pin us"></i></div>
+      <div class="say rise"><span class="time">5:34</span><h2>You stop, and it remembers</h2><p>How long you stayed, how often you come here, and the photos you took with your normal camera. Type what you spent if you like. Each of you fills in only your own amount.</p></div>
+      <div class="see rise"><div class="phone"><div class="scr"><img loading="lazy" data-i="stop" src="img/red/stop.webp" width="720" height="1558" alt="Riverside Mall opened: stayed 48 minutes, a 6 minute drive, what each person spent, past visits and a photo."></div></div></div>
+    </div>
+
+    <div class="stop near end">
+      <div class="rail" aria-hidden="true"><b class="r"></b><b class="p"></b><i class="pin us"></i></div>
+      <div class="say rise"><span class="time">6:37</span><h2>You’re home, and the day is written</h2><p>A title and a short summary are waiting, the same on both phones. Rewrite them, add a note, or leave them as they are.</p></div>
+      <div class="see rise"><div class="cut"><img loading="lazy" data-i="words" src="img/red/words.webp" width="1170" height="624" alt="Pickup, then Riverside Mall. Sam picked Mia up at 5:25, right on time. You both spent 48 minutes at Riverside Mall."></div></div>
+    </div>
+  </section>
+
+  <section class="later wrap" aria-label="After a few weeks">
+    <article class="card rise"><div class="t"><h2>Find a day again</h2><p>Your photos fill the calendar. Search for a place, or tap Spent to see what the month cost.</p></div><div class="phone"><div class="scr"><img loading="lazy" data-i="memories" src="img/red/memories.webp" width="720" height="1558" alt="The Memories calendar for November with photos on some days and filters for Mall, Groceries, Food, Park and Spent."></div></div></article>
+    <article class="card rise"><div class="t"><h2>See your usual way</h2><p>After a few trips it knows when to leave to arrive on time, and which weekday costs you the most.</p></div><div class="phone"><div class="scr"><img loading="lazy" data-i="habits-tall" src="img/red/habits-tall.webp" width="720" height="1558" alt="The Habits screen: leave at 5:10 to be there by 5:33, your usual routes, and average spending for each weekday."></div></div></article>
+  </section>
+
+  <section class="own wrap" id="private">
+    <header class="rise"><h2>Only the two of you</h2><p class="lead">Your days live on your phones. There is no account and no company server.</p></header>
+    <ul>
+      <li class="rise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><h3>Sealed before it leaves the phone</h3><p>You pair by scanning a code. Shared days pass through a small relay you run yourself, and it can’t read them.</p></div></li>
+      <li class="rise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><div><h3>Either of you can pause</h3><p>The other phone shows “Paused” and never asks why. You can also delete a day from both phones, or unpair.</p></div></li>
+      <li class="rise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg><div><h3>AI only if you add it</h3><p>The app writes your days by itself. With your own Claude key, Claude writes them instead, and reads that day’s places, times, notes and nicknames to do it.</p></div></li>
+      <li class="rise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.300"/></svg><div><h3>What it asks the internet for</h3><p>Map pictures from OpenFreeMap, and place names around your home from OpenStreetMap if you say yes. Recording and your diary work offline.</p></div></li>
+    </ul>
+  </section>
+
+  <section class="wrap" id="get">
+    <div class="get glass rise">
+      <div><h2>Put it on both phones</h2><p class="mut">One file for both. Each of you picks a colour the first time you open it.</p><a class="btn pri" href="https://github.com/Malon0825/trip-tracker/releases/download/v0.2.9/OurDays-0.2.9.apk">Download for Android</a><p class="fine">This is an early version. It has been tested on Android 11 and Android 16 emulators, so expect some rough edges on real phones.</p></div>
+      <ol>
+        <li><div><h3>Install the APK</h3><p class="mut">Open the file on your phone and allow the install. It isn’t on Google Play, so Android will ask first.</p></div></li>
+        <li><div><h3>Allow location all the time</h3><p class="mut">That is how it notices trips while the app is closed. Setup takes you through each permission.</p></div></li>
+        <li><div><h3>Pair, if you want to share</h3><p class="mut">Each phone works alone. To join your days, start the relay on a PC at home or on Cloudflare’s free plan. <a href="https://github.com/Malon0825/trip-tracker#pair-two-phones">See how to pair</a>.</p></div></li>
+      </ol>
+    </div>
+  </section>
+</main>
+<footer class="wrap fine"><span>Every screen here is the real app showing its sample days. Sam, Mia and their places are made up.</span><a href="https://github.com/Malon0825/trip-tracker">Our Days on GitHub</a></footer>
+<script src="site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<script lang="ts">
+  import { api, clock, photoUrl, why, type Photo, type Row, type State } from "./lib/bridge"; import { say } from "./lib/ui.svelte"; import Ic from "./lib/Ic.svelte";
+  let { list, i, row, s, them, rows, placeName, close, reload }: { list: Photo[]; i: number; row: Row | null; s: State; them: string; rows: Row[]; placeName: (r: Row) => string; close: () => void; reload: () => Promise<void> } = $props();
+  // svelte-ignore state_referenced_locally
+  let k = $state(i), l = $state(list), moving = $state(false), x0 = 0; const p = $derived(l[k]), r = $derived(rows.find((q) => q.photos.some((z) => z.id === p?.id)) ?? row), mine = $derived(p?.who === s.theme);
+  const step = (n: number) => (k = (k + n + l.length) % l.length);
+  async function act(a: Record<string, unknown>, msg: string) { const id = p.id; try { const x = await api("photo", { id, ...a }); await reload(); say(msg, () => api("undo", { id: x.undo }).then(reload)); if (a.hide) { l = l.filter((q) => q.id !== id); if (!l.length) close(); else k = Math.min(k, l.length - 1); } else l = l.map((q) => (q.id === id ? { ...q, share: a.share === true ? "yes" : a.share === false ? "no" : q.share } : q)); moving = false; } catch (e) { say(why(e)); } }
+</script>
+<div class="view" role="dialog" aria-modal="true" aria-label="Photo" onpointerdown={(e) => (x0 = e.clientX)} onpointerup={(e) => { const d = e.clientX - x0; if (Math.abs(d) > 60 && l.length > 1) step(d < 0 ? 1 : -1); }}>
+  {#if p}<div class="fr"><img class="ph" style="border-radius:0" src={photoUrl(p)} alt="From {r ? placeName(r) : 'this day'}" draggable="false" /></div>
+  <div class="glass" style="display:flex;align-items:center;gap:8px;width:100%;max-width:560px;margin:0 auto;padding:8px 8px 8px 18px;border-radius:32px"><strong class="grow" style="font-size:16px">{r ? placeName(r) + ", " : ""}{clock(p.t, r?.tz ?? -new Date().getTimezoneOffset())}</strong>{#if l.length > 1}<button class="btn" aria-label="Next photo" onclick={() => step(1)}><Ic n="next" /></button>{/if}<button class="btn" aria-label="Close photo" onclick={close}><Ic n="x" /></button></div>
+  <div class="wrap" style="justify-content:center">{#if mine && s.paired}{#if p.share === "wait" || p.share === "no"}<button class="btn pri" onclick={() => act({ share: true }, `Shared with ${them}`)}>Share with {them}</button>{:else}<button class="btn" onclick={() => act({ share: false }, "Only you can see it now")}>Make private</button>{/if}{/if}<button class="btn" onclick={() => (moving = !moving)}>Move</button>{#if mine}<button class="btn" onclick={() => act({ hide: true }, "Left out of the diary. It is still in your gallery.")}>Leave out</button>{/if}</div>
+  {#if moving}<div class="wrap" style="justify-content:center">{#each rows.filter((q) => q.kind !== "pickup") as q}<button class="chip" onclick={() => act({ at: q.at }, `Moved to ${placeName(q)}`)}>{placeName(q)}, {clock(q.t, q.tz)}</button>{/each}</div>{/if}
+  {#if mine && (p.share === "wait" || p.share === "no")}<p style="text-align:center;font-weight:650">Only you can see this photo.</p>{/if}{/if}
+</div>
