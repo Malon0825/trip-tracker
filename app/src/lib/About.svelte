@@ -5,7 +5,7 @@
   onMount(() => {
     if (!isApp) return; run("look");
     // follows a download, and notices when updates were just allowed in the phone's settings
-    const t = setInterval(async () => { if (document.visibilityState === "visible") try { u = await phone<Up>("update", {}); } catch {} }, 1000); return () => clearInterval(t);
+    let n = 0; const t = setInterval(async () => { if (document.visibilityState === "visible" && (u?.busy || busy || ++n % 5 === 0)) try { u = await phone<Up>("update", {}); } catch {} }, 1000); return () => clearInterval(t);
   });
   async function get() { const first = !u?.allowed; await run("get"); if (first) say("Allow updates from Our Days, then come back and tap Update."); }
 </script>
