@@ -29,7 +29,7 @@
 1. On one phone: **Settings, Pairing, Make a code**.
 2. On the other: **I have a code**, and scan it.
 
-After that they sync on any connection. What you share starts from midnight of the day you pair.
+After that they sync on any connection. What you share starts at 4 in the morning of the day you pair. Each day in the app runs from 4 to 4.
 
 The phones share through a relay that is built into the app. It is run by the app's maker on Cloudflare's free plan. It holds sealed data only and can't read it. To fit the free plan it has limits:
 
@@ -39,7 +39,7 @@ The phones share through a relay that is built into the app. It is run by the ap
 
 ## Updates
 
-The app looks at this repository's [releases](https://github.com/Malon0825/trip-tracker/releases) a few times a day on Wi-Fi and downloads a newer version. Allow updates from Our Days once. Android 12 and newer can then install it by itself while you aren't using the app or on a trip. Older phones ask you to tap **Update**. You can turn this off in **Settings, About**.
+The app looks at this repository's [releases](https://github.com/Malon0825/trip-tracker/releases) a few times a day on Wi-Fi and downloads a newer version. Allow updates from Our Days once. Android 12 and newer can then install it by itself while you aren't using the phone or on a trip. Google Play Protect may first ask to scan a version it hasn't seen: tap **Scan app**, then **Install**. Older phones ask you to tap **Update**. You can turn this off in **Settings, About**.
 
 Android only accepts an update signed with the same key, so a changed file can't get in.
 

@@ -24,7 +24,7 @@
     {#if s.unpaired_by === "other"}<p>The pairing ended. Your own days are still on this phone.</p>{/if}
     {#if mode === ""}<p>On one phone, make a code. On the other, scan it. That’s all.</p>
       <button class="btn pri" disabled={busy || (own && !url.trim())} onclick={create}>{busy ? "Making the code…" : "Make a code"}</button><button class="btn" disabled={busy} onclick={() => (mode = "join")}>I have a code</button>
-      <p class="mut">What you share is locked on your phones. It passes through a relay that can’t read it. When you pair, today is shared too, from midnight.</p>
+      <p class="mut">What you share is locked on your phones. It passes through a relay that can’t read it. When you pair, today is shared too, from 4 in the morning.</p>
       {#if own}<label class="lab">Your relay’s address<input class="inp" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://…" bind:value={url} /></label><button class="mini" style="padding:0" onclick={() => (own = false)}>Use the normal relay</button>{:else}<button class="mini" style="padding:0" onclick={() => (own = true)}>Use my own relay</button>{/if}
     {:else}{#if isApp}<button class="btn pri" disabled={busy} onclick={scan}>Scan the code</button>{/if}<label class="lab">Or paste it<input class="inp" autocapitalize="off" autocomplete="off" placeholder="ourdays:…" bind:value={code} /></label><button class="btn" disabled={busy || !code.trim()} onclick={join}>{busy ? "Pairing…" : "Pair"}</button><button class="mini" style="padding:0" onclick={() => (mode = "")}>Back</button>{/if}
   {/if}

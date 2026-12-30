@@ -98,12 +98,18 @@ object Update {
         }
     }
 
-    /** Runs in the background. It never interrupts a trip, and never closes the app while someone is looking at it. */
+    /**
+     * Runs in the background. It never interrupts a trip, and waits until nobody is using the phone.
+     * Google Play Protect can still ask to scan a version it hasn't seen before. So it tries once a day at most, and a "no" is final for that version.
+     */
     fun auto(c: Context) {
         val v = latest(c) ?: return; val p = prefs(c)
         if (!automatic(c) || file(c) == null || RecorderService.live || p.getBoolean("recording", false) || MainActivity.shown) return
+        if (c.getSystemService(android.os.PowerManager::class.java).isInteractive) return
         val tries = if (p.getString("upd_tried", "") == v) p.getInt("upd_tries", 0) else 0
-        if (silent(c) && tries < 3) { p.edit().putString("upd_tried", v).putInt("upd_tries", tries + 1).commit(); install(c, "auto") } else tell(c, v, null)
+        val now = System.currentTimeMillis()
+        if (!silent(c) || tries >= 3) tell(c, v, null)
+        else if (tries == 0 || now - p.getLong("upd_tried_at", 0) > 24 * 3600_000L) { p.edit().putString("upd_tried", v).putInt("upd_tries", tries + 1).putLong("upd_tried_at", now).commit(); install(c, "auto") }
     }
     /** Says once for each version that it is ready. */
     fun tell(c: Context, v: String, ask: Intent?) {
@@ -132,6 +138,9 @@ class UpdateReceiver : BroadcastReceiver() {
             @Suppress("DEPRECATION") val ask = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return
             Log.d(c, "update_asks", "shown" to MainActivity.shown)
             if (MainActivity.shown) c.startActivity(ask) else prefs(c).getString("upd_version", null)?.let { Update.tell(c, it, ask) }
-        } else Log.d(c, "update_result", "status" to s, "why" to i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)?.take(100))
+        } else {
+            Log.d(c, "update_result", "status" to s, "why" to i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)?.take(100))
+            if (s == PackageInstaller.STATUS_FAILURE_ABORTED || s == PackageInstaller.STATUS_FAILURE_BLOCKED) prefs(c).edit().putString("upd_tried", prefs(c).getString("upd_version", "")).putInt("upd_tries", 9).commit()
+        }
     }
 }
