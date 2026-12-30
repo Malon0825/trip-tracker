@@ -3,8 +3,16 @@ main = "src/index.ts"
 compatibility_date = "2026-06-01"
 
 [vars]
-# How many pairs this relay accepts. One is enough for two people.
+# Reserved places. With a JOIN_KEY secret, these are for pairs made with the private address, <address>/j/<JOIN_KEY>.
 MAX_SPACES = "4"
+# Places for anyone who has the plain address. 0 keeps the relay private. Needs a JOIN_KEY.
+OPEN_SPACES = "0"
+
+# Slows down one pair that asks far too often
+[[ratelimits]]
+name = "RATE"
+namespace_id = "4001"
+simple = { limit = 240, period = 60 }
 
 [[d1_databases]]
 binding = "DB"
