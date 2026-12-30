@@ -41,7 +41,7 @@ impl App {
     pub fn pair_create(&mut self, url: &str) -> R<Value> {
         let url = check_url(url)?; if self.paired() { return Err("Already paired. Unpair first.".into()) }
         let k = b64(&random::<32>()?); self.set("relay", &url)?; self.secrets.insert("sync_key".into(), k);
-        if let Err(x) = self.net().and_then(|n| n.json("POST", "/v1/space", Some(json!({})))) { self.secrets.remove("sync_key"); return Err(x.replace("offline: ", "Could not reach the relay. ")) }
+        if let Err(x) = self.net().and_then(|n| n.json("POST", "/v1/space", Some(json!({})))) { self.secrets.remove("sync_key"); return Err(if x.contains("does not know") { "The relay did not accept this address. Check every letter, or paste it.".into() } else { x.replace("offline: ", "Could not reach the relay. ") }) }
         self.secrets_changed = true; self.begin_sharing()?;
         self.log("info", "pair_created", json!({}), None); self.pair_code()
     }

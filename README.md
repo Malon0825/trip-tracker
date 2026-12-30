@@ -36,12 +36,15 @@ Each phone works alone. To share days, run the small relay in `relay/`. It passe
 npm ci
 npx wrangler login
 npx wrangler d1 create our-days          # put the id it prints into wrangler.toml
-npx wrangler r2 bucket create our-days-photos
+npx wrangler kv namespace create BLOBS   # sealed photos: put this id in too
 npx wrangler d1 migrations apply our-days --remote
 npx wrangler deploy
+npx wrangler secret put JOIN_KEY         # letters and numbers you make up
 ```
 
-Then on one phone: **Settings, Pairing, Make a code**, and type the address. On the other: **I have a code**.
+The free plan is enough and needs no card. Your address is `https://<the address deploy prints>/j/<your JOIN_KEY>`. Keep it to yourselves: the key stops strangers from using your relay. `node tests/relay.mjs <address>` checks that it works.
+
+Then on one phone: **Settings, Pairing, Make a code**, and paste the address. On the other: **I have a code**, and scan it. Only days from the moment you pair are shared, so pair before you set off.
 
 ## Privacy
 
@@ -58,7 +61,7 @@ Tauri 2, Rust, Kotlin and Svelte. You need Node, Rust with the Android targets, 
 npm ci
 cargo test -p od-core                    # the rules that turn points into days
 bash tools/make-key.sh                   # once: your own signing key, never committed
-bash tools/build-apk.sh 0.2.9 2009       # writes test-out/app.apk
+bash tools/build-apk.sh 0.2.10 2010      # writes test-out/app.apk
 ```
 
 | Folder | What is in it |
