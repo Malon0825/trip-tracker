@@ -1,12 +1,12 @@
 // Checks the website in docs/. usage: node tests/site.mjs [url]
 import { chromium } from "playwright"; import http from "node:http"; import fs from "node:fs"; import path from "node:path";
 const T = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".png": "image/png" };
-let url = process.argv[2], srv; if (!url) { srv = http.createServer((q, r) => { const f = path.join("docs", decodeURI(q.url.split("?")[0]).replace(/\/$/, "/index.html")); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": T[path.extname(f)] ?? "text/plain" }); r.end(b); }); }).listen(8799); url = "http://localhost:8799/"; }
+let url = process.argv[2], srv; if (!url) { srv = http.createServer((q, r) => { const f = path.join(".", decodeURI(q.url.split("?")[0]).replace(/\/$/, "/index.html")); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "content-type": T[path.extname(f)] ?? "text/plain" }); r.end(b); }); }).listen(8799); url = "http://localhost:8799/"; }
 const out = "test-out/site"; fs.mkdirSync(out, { recursive: true }); let bad = 0; const ok = (n, x, m = "") => { if (!x) bad++; console.log(x ? "  ok " : "FAIL ", n, x ? "" : m); };
 const b = await chromium.launch({ executablePath: process.env.CHROME_EXE });
 const view = async (n, w, h, o = {}) => {
   const c = await b.newContext({ viewport: { width: w, height: h }, ...o }), p = await c.newPage(), err = []; p.on("pageerror", (e) => err.push(String(e))); p.on("response", (r) => r.status() >= 400 && err.push(r.status() + " " + r.url())); p.on("requestfailed", (r) => err.push("failed " + r.url()));
-  await p.goto(url); await p.locator("#cv").waitFor({ state: "visible", timeout: 15000 }); if (o.pink) { await p.getByRole("button", { name: "I’m pink" }).click(); }
+  await p.goto(url); await p.waitForURL(/\/docs\/$|trip-tracker\/$/); ok(n + ": opens the website", await p.getByRole("heading", { level: 1 }).innerText() === "Your days together, saved by themselves."); await p.locator("#cv").waitFor({ state: "visible", timeout: 15000 }); if (o.pink) { await p.getByRole("button", { name: "I’m pink" }).click(); }
   await p.locator("#rng").evaluate((e) => { e.value = 16; e.dispatchEvent(new Event("input")); }); await p.waitForTimeout(700);
   const px = () => p.locator("#cv").evaluate((c) => { const d = c.getContext("2d").getImageData(0, 120, 640, 400).data; let s = 0; for (let i = 0; i < d.length; i += 97) s = (s * 31 + d[i]) >>> 0; return s; });
   const a = await px(); await p.locator("#rng").focus(); await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight"); await p.waitForTimeout(150); ok(n + ": slider moves the day", a !== (await px()));
