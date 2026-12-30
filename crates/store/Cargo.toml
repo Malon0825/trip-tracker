@@ -1,0 +1,19 @@
+[package]
+name = "od-store"
+version.workspace = true
+edition.workspace = true
+[features]
+dev-ai = []
+[dependencies]
+od-core = { path = "../core" }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.145"
+rusqlite = { version = "=0.37.0", features = ["bundled", "backup"] }
+chacha20poly1305 = "=0.10.1"
+hkdf = "=0.12.4"
+sha2 = "=0.10.9"
+argon2 = "=0.5.3"
+base64 = "=0.22.1"
+getrandom = "=0.3.4"
+ureq = { version = "=3.1.4", default-features = false, features = ["rustls", "json"] }
+zip = { version = "=6.0.0", default-features = false, features = ["deflate"] }

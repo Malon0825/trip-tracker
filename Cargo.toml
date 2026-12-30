@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/store", "crates/daytool", "src-tauri"]
+default-members = ["crates/core", "crates/store", "crates/daytool", "src-tauri"]
+
+[workspace.package]
+version = "0.2.9"
+edition = "2021"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+strip = "symbols"
+panic = "unwind"
+
+[profile.dev]
+debug = 1
+
+# encryption and SQLite are slow without this, even in tests
+[profile.dev.package."*"]
+opt-level = 2

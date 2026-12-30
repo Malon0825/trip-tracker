@@ -1,0 +1,13 @@
+// Small shared pieces: layers that Android's Back button closes, and the message at the bottom.
+export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const stack: (() => void)[] = [];
+let skip = 0;
+/** Call when something opens. Back closes the top one. Returns the way to close it from a button. */
+export function layer(close: () => void) {
+  stack.push(close); history.pushState({ n: stack.length }, "");
+  return () => { const i = stack.indexOf(close); if (i < 0) return; stack.splice(i, 1); skip++; history.back(); close(); };
+}
+addEventListener("popstate", () => { if (skip) { skip--; return; } stack.pop()?.(); });
+export const toast = $state<{ text: string; undo: null | (() => void); on: boolean }>({ text: "", undo: null, on: false });
+let timer = 0;
+export function say(text: string, undo: null | (() => void) = null) { toast.text = text; toast.undo = undo; toast.on = true; clearTimeout(timer); timer = window.setTimeout(() => (toast.on = false), undo ? 7000 : 4500); }
