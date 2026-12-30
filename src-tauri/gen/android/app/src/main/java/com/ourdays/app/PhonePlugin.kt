@@ -51,9 +51,10 @@ class PhonePlugin(private val a: Activity) : Plugin(a) {
     override fun load(webView: WebView) {
         val old = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e -> Log.w(a, "crash", "type" to e.javaClass.name, "at" to e.stackTrace.take(6).joinToString(" < ") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }); old?.uncaughtException(t, e) }
-        Notify.channels(a); Health.exits(a)
+        Notify.channels(a); Health.exits(a); look() // a cold start loads this after the first onResume
     }
-    override fun onResume() { if (prefs(a).getBoolean("enabled", false) && !RecorderService.live && !prefs(a).contains("fence_lat")) Wake.arm(a.applicationContext, "opened") }
+    private fun look() { if (prefs(a).getBoolean("enabled", false) && !RecorderService.live) Wake.arm(a.applicationContext, "opened") }
+    override fun onResume() = look()
 
     @Command fun secretsGet(i: Invoke) = i.resolve(JSObject().put("json", Secrets.get(a)))
     @Command fun secretsSet(i: Invoke) { Secrets.set(a, a(i).json); i.resolve() }

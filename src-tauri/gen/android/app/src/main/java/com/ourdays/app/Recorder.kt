@@ -264,16 +264,22 @@ object Wake {
                 val far = away(c, l)
                 Log.d(c, "arm", "why" to why, "moved_m" to far?.toInt(), "accuracy" to l.accuracy.toInt())
                 val p = prefs(c); val rough = !l.hasAccuracy() || l.accuracy > 100f
-                if (why == "check" && far != null && far > FENCE_M + 100 + l.accuracy + p.getFloat("fence_acc", 0f)) {
+                val gone = far != null && far > FENCE_M + 100 + l.accuracy + p.getFloat("fence_acc", 0f)
+                if (why == "check" && gone) {
                     // still at the spot of the last check: the trip is over, so wait here instead of asking again
                     if (settled(c, l)) { saveStill(c, l); if (!rough) fence(c, l) }
                     else { p.edit().putFloat("chk_lat", l.latitude.toFloat()).putFloat("chk_lng", l.longitude.toFloat()).apply(); travelling(c, "moved") }
+                } else if (why == "opened" && far != null) {
+                    // a look at the app: record when the phone is already away, otherwise leave the circle alone
+                    if (gone) travelling(c, "opened_away")
                 } else if (why == "check" && far != null && far <= 60f && System.currentTimeMillis() - p.getLong("fence_at", 0) < 6 * 3_600_000L) {
                     // the circle is fine; setting it again would make it forget that the phone was inside
                 } else {
                     if (far == null || why != "check") saveStill(c, l)
                     // a rough position must not move the circle away from the phone
                     if (rough && far != null && far <= FENCE_M + 100 + l.accuracy) fence(c, Location(l).apply { latitude = p.getFloat("fence_lat", 0f).toDouble(); longitude = p.getFloat("fence_lng", 0f).toDouble(); accuracy = p.getFloat("fence_acc", 0f) }) else fence(c, l)
+                    // People often leave right after setup, Resume or a look at the app, before a new circle can notice. A quiet phone stops this by itself after ten minutes.
+                    if (why != "check" && (gone || far == null && mode(c) != "ask")) travelling(c, if (gone) "opened_away" else "fresh")
                 }
             }
             done()
