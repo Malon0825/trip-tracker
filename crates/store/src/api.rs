@@ -130,7 +130,7 @@ impl App {
             "theme" => { let t = s(a, "theme")?; if !WHO.contains(&t) { return Err("Pick red or pink".into()) } let old = self.me(); if t != old { if self.paired() { return Err("Unpair before changing your colour".into()) } let t = t.to_string(); self.atomic(|s| s.rename_me(&old, &t))?; self.refresh()?; } else { self.set("theme", t)?; } self.boot() }
             "ai_key" => { let k = s(a, "key")?.trim().to_string(); if k.contains(char::is_whitespace) || k.len() > 300 { return Err("That does not look like a key".into()) } self.secret("ai_key", (!k.is_empty()).then_some(k)); self.boot() }
             "ai_test" => self.ai_test()?,
-            "pair_create" => { let u = s(a, "relay")?.to_string(); self.pair_create(&u)? }
+            "pair_create" => { let u = a["relay"].as_str().unwrap_or("").to_string(); self.pair_create(&u)? }
             "pair_join" => { let c = s(a, "code")?.to_string(); let r = self.pair_join(&c)?; self.sync(true)?; self.refresh()?; r }
             "pair_code" => self.pair_code()?,
             "unpair" => self.unpair()?,
@@ -172,7 +172,7 @@ impl App {
     fn boot(&self) -> Value {
         let g = |k: &str, d: &str| self.get_or(k, d); let me = self.me(); let paused = |w: &str| self.all::<Value>("pause").iter().any(|p| p["who"] == w && p["b"].is_null());
         let undo = self.db.query_row("SELECT EXISTS(SELECT 1 FROM edit WHERE undone=0 AND grp>0)", [], |r| r.get::<_, bool>(0)).unwrap_or(false);
-        json!({"setup": self.int("setup", 0) == 1, "theme": me, "themed": self.get("theme").is_some(), "nick": g("nick", ""), "partner": self.one::<Value>("profile", self.other()).map(|p| p["nick"].clone()), "paired": self.paired(), "relay": g("relay", ""),
+        json!({"setup": self.int("setup", 0) == 1, "theme": me, "themed": self.get("theme").is_some(), "nick": g("nick", ""), "partner": self.one::<Value>("profile", self.other()).map(|p| p["nick"].clone()), "paired": self.paired(), "relay": self.get("relay").filter(|r| r != crate::sync::RELAY).unwrap_or_default(),
             "today": time::date_str(self.today()), "currency": g("currency", ""), "ai": {"on": g("ai_on", "1") == "1", "has_key": self.secrets.contains_key("ai_key"), "model": g("ai_model", "claude-haiku-5-5"), "cap": self.int("ai_cap", 500_000), "cost": self.ai_cost()},
             "photos_wifi": g("photos_wifi", "1") == "1", "lens": g("lens", "auto"), "tiles": g("tiles", "https://tiles.openfreemap.org"), "mode": g("mode", "auto"),
             "paused": paused(&me), "partner_paused": paused(self.other()), "synced": self.int("synced", 0), "sync_error": self.get("sync_error").map(|x| x.replace("offline: ", "")), "unpaired_by": self.get("unpaired_by"), "partner_seen": self.int("partner_seen", 0),

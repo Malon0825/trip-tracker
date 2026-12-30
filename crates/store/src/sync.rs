@@ -7,6 +7,9 @@ use serde_json::{json, Value};
 use std::time::Duration;
 
 const PAGE: usize = 150;
+/// The relay pairs use unless they choose their own. It can't read what passes through.
+pub const RELAY: &str = "https://our-days-sync.pages.dev";
+const DAY_USED: &str = "offline: your phones shared as much as the relay takes in one day. The rest follows tomorrow.";
 pub fn agent(secs: u64) -> ureq::Agent { ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(secs))).timeout_connect(Some(Duration::from_secs(10))).http_status_as_error(false).build().into() }
 
 /// Plain http is allowed only inside a home network. Everything sent is encrypted either way.
@@ -21,6 +24,9 @@ pub fn check_url(u: &str) -> R<String> {
     if private { Ok(u) } else { Err("Use https:// for an address outside your home network".into()) }
 }
 
+/// The relay answered, but had no room or time. Anything else means it could not be reached.
+fn unreached(x: &str) -> String { let t = x.trim_start_matches("offline: "); if t.starts_with("Every place") || t.starts_with("the relay is busy") || x == DAY_USED { let mut c = t.chars(); c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default() } else { x.replace("offline: ", "Could not reach the relay. ") } }
+
 struct Net { url: String, keys: Keys, a: ureq::Agent }
 impl Net {
     fn call(&self, method: &str, path: &str, body: Option<Vec<u8>>, kind: &str) -> R<(u16, Vec<u8>)> {
@@ -31,7 +37,7 @@ impl Net {
     }
     fn json(&self, method: &str, path: &str, body: Option<Value>) -> R<Value> {
         let (s, v) = self.call(method, path, body.map(|b| b.to_string().into_bytes()), "application/json")?;
-        match s { 200 => serde_json::from_slice(&v).map_err(e), 410 => Err("gone".into()), 401 | 403 | 404 => Err("The relay does not know this pair".into()), 429 => Err("offline: the relay is busy".into()), _ => Err(format!("offline: relay error {s}")) }
+        match s { 200 => serde_json::from_slice(&v).map_err(e), 410 => Err("gone".into()), 401 | 403 | 404 => Err("The relay does not know this pair".into()), 409 => Err("offline: Every place on the shared relay is taken right now. Try again in a few days, or use your own relay.".into()), 429 => Err(if v.windows(7).any(|w| w == b"\"today\"") { DAY_USED } else { "offline: the relay is busy. Try again in a while." }.into()), _ => Err(format!("offline: relay error {s}")) }
     }
 }
 
@@ -39,9 +45,9 @@ impl App {
     fn net(&self) -> R<Net> { let k = self.secrets.get("sync_key").ok_or("Not paired")?; Ok(Net { url: check_url(&self.get_or("relay", ""))?, keys: Keys::new(k)?, a: agent(60) }) }
 
     pub fn pair_create(&mut self, url: &str) -> R<Value> {
-        let url = check_url(url)?; if self.paired() { return Err("Already paired. Unpair first.".into()) }
+        let url = check_url(if url.trim().is_empty() { RELAY } else { url })?; if self.paired() { return Err("Already paired. Unpair first.".into()) }
         let k = b64(&random::<32>()?); self.set("relay", &url)?; self.secrets.insert("sync_key".into(), k);
-        if let Err(x) = self.net().and_then(|n| n.json("POST", "/v1/space", Some(json!({})))) { self.secrets.remove("sync_key"); return Err(if x.contains("does not know") { "The relay did not accept this address. Check every letter, or paste it.".into() } else { x.replace("offline: ", "Could not reach the relay. ") }) }
+        if let Err(x) = self.net().and_then(|n| n.json("POST", "/v1/space", Some(json!({})))) { self.secrets.remove("sync_key"); return Err(if x.contains("does not know") { "The relay did not accept this address. Check every letter, or paste it.".into() } else { unreached(&x) }) }
         self.secrets_changed = true; self.begin_sharing()?;
         self.log("info", "pair_created", json!({}), None); self.pair_code()
     }
@@ -54,7 +60,7 @@ impl App {
         let restore = p[0] == "ourdays-restore"; Keys::new(p[2])?; let url = check_url(p[4])?;
         let mine = if restore { p[3] } else if p[3] == "red" { "pink" } else { "red" };
         let before = self.get("relay"); self.set("relay", &url)?; self.secrets.insert("sync_key".into(), p[2].into());
-        if let Err(x) = self.net().and_then(|n| n.json("GET", "/v1/pull?since=0&limit=1", None)) { self.secrets.remove("sync_key"); if let Some(b) = before { self.set("relay", b)?; } return Err(if x == "gone" { "That pair was ended. Make a new code.".into() } else { x.replace("offline: ", "Could not reach the relay. ") }) }
+        if let Err(x) = self.net().and_then(|n| n.json("GET", "/v1/pull?since=0&limit=1", None)) { self.secrets.remove("sync_key"); if let Some(b) = before { self.set("relay", b)?; } return Err(if x == "gone" { "That pair was ended. Make a new code.".into() } else { unreached(&x) }) }
         self.secrets_changed = true;
         let old = self.me(); if old != mine { self.atomic(|s| s.rename_me(&old, mine))?; }
         self.begin_sharing()?; self.set("pull", 0)?; if restore { self.set("setup", 1)?; self.set("restoring", 1)?; }
@@ -85,7 +91,7 @@ impl App {
         if !told { return Err("The relay can't be reached, so your love's phone would not be told. Try again when online.".into()) }
         self.drop_pair("me")?; Ok(json!({"ok": true}))
     }
-    fn drop_pair(&mut self, by: &str) -> R<()> { self.secret("sync_key", None); self.set("unpaired_by", by)?; self.db.execute("UPDATE rec SET dirty=0", []).map_err(e)?; self.db.execute("DELETE FROM kv WHERE k LIKE 'up:%' OR k LIKE 'drop:%'", []).map_err(e)?; self.log("info", "unpaired", json!({"by": by}), None); Ok(()) }
+    fn drop_pair(&mut self, by: &str) -> R<()> { self.secret("sync_key", None); self.set("unpaired_by", by)?; self.db.execute("UPDATE rec SET dirty=0", []).map_err(e)?; self.db.execute("DELETE FROM kv WHERE k LIKE 'up:%' OR k LIKE 'drop:%' OR k LIKE 'miss:%'", []).map_err(e)?; self.log("info", "unpaired", json!({"by": by}), None); Ok(()) }
 
     pub fn sync(&mut self, wifi: bool) -> R<Value> {
         if !self.paired() { return Ok(json!({"state": "off"})) }
@@ -138,16 +144,22 @@ impl App {
             for (kind, id, _, updated, ..) in &rows { self.db.execute("UPDATE rec SET dirty=0 WHERE kind=? AND id=? AND updated=?", params![kind, id, updated]).map_err(e)?; }
         }
         self.drop_blobs(&net)?;
-        let mut ph = 0;
+        let mut ph = 0; let mut wait = false; let now = self.now();
         if wifi || self.get_or("photos_wifi", "1") == "0" {
             for p in self.all::<Photo>("photo") {
                 let f = self.dir.join("photos").join(format!("{}.jpg", p.id)); let name = net.keys.opaque("blob", &p.id); let flag = format!("up:{}", p.id);
                 if p.who == me && !p.hidden && p.t >= from && matches!(p.share.as_str(), "yes" | "together") && f.exists() && self.get(&flag).is_none() {
+                    if wait { continue }
                     let (s, _) = net.call("PUT", &format!("/v1/blob/{name}"), Some(net.keys.seal(&name, &std::fs::read(&f).map_err(e)?)?), "application/octet-stream")?;
+                    if s == 429 { wait = true; self.log("info", "photos_wait", json!({"for": "relay"}), None); continue } // the rest goes with a later sync
+                    if s == 413 { self.log("warn", "photo_too_big", json!({}), None); self.set(&flag, 1)?; continue }
                     if s != 200 { return Err(format!("offline: photo upload {s}")) } self.set(&flag, 1)?; ph += 1;
                 } else if !f.exists() && !p.hidden {
+                    // a photo that isn't there yet is looked for often at first, then seldom: the relay may have let an old one go
+                    let miss = format!("miss:{}", p.id); let age = now - p.t; let again = if age < 3 * 86400 { 0 } else if age < 30 * 86400 { 86400 } else { 30 * 86400 };
+                    if now - self.int(&miss, 0) < again { continue }
                     let (s, b) = net.call("GET", &format!("/v1/blob/{name}"), None, "application/octet-stream")?;
-                    if s == 200 { let t = f.with_extension("tmp"); std::fs::write(&t, net.keys.open(&name, &b)?).map_err(e)?; std::fs::rename(&t, &f).map_err(e)?; ph += 1; }
+                    if s == 200 { let t = f.with_extension("tmp"); std::fs::write(&t, net.keys.open(&name, &b)?).map_err(e)?; std::fs::rename(&t, &f).map_err(e)?; self.unset(&miss)?; ph += 1; } else if s == 404 { self.set(&miss, now)?; }
                 }
             }
         }

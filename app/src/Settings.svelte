@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte"; import { api, phone, why, isApp, typeName, type State, type Phone } from "./lib/bridge"; import { say } from "./lib/ui.svelte"; import { lensState, setLens } from "./lib/lens"; import Sheet from "./lib/Sheet.svelte"; import Perms from "./lib/Perms.svelte"; import Pair from "./lib/Pair.svelte"; import Ic from "./lib/Ic.svelte";
+  import { onMount } from "svelte"; import { api, phone, why, isApp, typeName, type State, type Phone } from "./lib/bridge"; import { say } from "./lib/ui.svelte"; import { lensState, setLens } from "./lib/lens"; import Sheet from "./lib/Sheet.svelte"; import Perms from "./lib/Perms.svelte"; import Pair from "./lib/Pair.svelte"; import Ic from "./lib/Ic.svelte"; import About from "./lib/About.svelte";
   let { s, ph, them, section, take, setPhone, close, pause, setPlain }: { s: State; ph: Phone; them: string; section: string; take: (s: State) => void; setPhone: (p: Phone) => void; close: () => void; pause: () => Promise<void>; setPlain: (v: boolean) => void } = $props();
   type Pl = { id: string; name: string; type?: string; kind?: string; lat: number; lng: number }; type Sp = { id: string; name: string; month: number; day: number };
   // svelte-ignore state_referenced_locally
@@ -54,7 +54,7 @@
         {@render toggle("Include my routes", "Shows exactly where you went. Off by default.", routes, () => (routes = !routes))}
         <div class="wrap"><button class="btn pri" disabled={!!busy} onclick={() => logs("share")}>Send log</button><button class="btn" disabled={!!busy} onclick={() => logs("save")}>Save log to phone</button></div><p class="mut">{(bytes / 1024).toFixed(0)} KB kept for 30 days. Names, notes, amounts and photos are never in it.</p>
         {#if wipe}<div class="wrap"><button class="btn bad" onclick={() => run("lc", async () => { await api("log_clear"); wipe = false; await load(); say("Log cleared"); })}>Clear the log</button><button class="btn" onclick={() => (wipe = false)}>Keep it</button></div>{:else}<button class="btn" onclick={() => (wipe = true)}>Clear log</button>{/if}
-      {:else}<p>Our Days {s.version}</p><p class="mut">Maps and place names © OpenStreetMap contributors, served by OpenFreeMap. Font: Figtree. Your days stay on your phones.</p>{/if}
+      {:else}<About version={s.version} /><p class="mut">Maps and place names © OpenStreetMap contributors, served by OpenFreeMap. Font: Figtree. Your days stay on your phones.</p>{/if}
     </div>{/if}
   </div>{/each}
 </Sheet>

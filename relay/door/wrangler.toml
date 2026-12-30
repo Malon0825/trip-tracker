@@ -1,4 +1,4 @@
-name = "our-days-relay"
+name = "our-days-sync"
 pages_build_output_dir = "public"
 compatibility_date = "2026-06-01"
 

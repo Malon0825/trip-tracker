@@ -363,6 +363,7 @@ class PrepareWorker(c: Context, p: WorkerParameters) : Worker(c, p) {
             Health.mark(c, if (RecorderService.live) "recording" else "asleep")
             if (!locationOn(c) && !Wake.paused(c)) Wake.askLocationOn(c)
             val l = java.util.concurrent.CountDownLatch(1); Wake.arm(c, "check") { l.countDown() }; l.await(35, TimeUnit.SECONDS)
+            runCatching { Update.auto(c) }.onFailure { Log.w(c, "update_failed", "why" to it.message?.take(80)) }
         }
         val due = why != "check" || Points.of(c).waiting() > 0 || now - pr.getLong("prepared", 0) > 55 * 60_000
         if (!due) return Result.success()
