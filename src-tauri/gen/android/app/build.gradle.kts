@@ -22,6 +22,8 @@ android {
         applicationId = "com.ourdays.app"
         minSdk = 29
         targetSdk = 36
+        // where the app looks for new versions. A test build can look at one release: -Pfeed=<address>
+        buildConfigField("String", "FEED", "\"${findProperty("feed") ?: "https://api.github.com/repos/Malon0825/trip-tracker/releases/latest"}\"")
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }

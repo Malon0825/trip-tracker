@@ -67,7 +67,7 @@ class PhonePlugin(private val a: Activity) : Plugin(a) {
             put("paused", Wake.paused(a)); put("recording", RecorderService.live); put("enabled", prefs(a).getBoolean("enabled", false)); put("mode", Wake.mode(a))
             put("wifi", !a.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered)
             put("top", MainActivity.top); put("bottom", MainActivity.bottom); put("model", Build.MODEL); put("maker", Build.MANUFACTURER); put("android", Build.VERSION.RELEASE); put("sdk", bg)
-            put("transparency", !reduceBlur()); put("currency", runCatching { Currency.getInstance(Locale.getDefault()).currencyCode }.getOrDefault("USD"))
+            put("updates", Update.allowed(a)); put("transparency", !reduceBlur()); put("currency", runCatching { Currency.getInstance(Locale.getDefault()).currencyCode }.getOrDefault("USD"))
         })
     }
     /** Phones that can't blur windows, or have it switched off, get solid panels. */
@@ -84,6 +84,7 @@ class PhonePlugin(private val a: Activity) : Plugin(a) {
             "photos" -> Photos.permissions()
             "battery" -> { runCatching { a.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${a.packageName}"))) }.onFailure { settings() }; i.resolve(); return }
             "location_on" -> { a.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)); i.resolve(); return }
+            "updates" -> { updates(); i.resolve(); return }
             else -> { settings(); i.resolve(); return }
         }
         Log.d(a, "permission_asked", "kind" to k)
@@ -93,6 +94,22 @@ class PhonePlugin(private val a: Activity) : Plugin(a) {
         prefs(a).edit().putInt(asked, prefs(a).getInt(asked, 0) + 1).apply(); i.resolve()
     }
     private fun settings() = a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${a.packageName}")))
+    private fun updates() = runCatching { a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${a.packageName}"))) }.onFailure { settings() }
+
+    /** "" says how things stand, "look" checks for a new version, "get" downloads and installs it, "auto" turns updating by itself on or off. */
+    @Command fun update(i: Invoke) {
+        val x = a(i); val c = a.applicationContext
+        thread {
+            try {
+                when (x.kind) {
+                    "look" -> Update.look(c, x.on)
+                    "auto" -> prefs(c).edit().putBoolean("upd_auto", x.on).commit()
+                    "get" -> { if (RecorderService.live) throw Update.Say("A trip is being saved. Update when it ends."); Update.fetch(c); if (Update.allowed(c)) Update.install(c, "by_hand") else a.runOnUiThread { updates() } }
+                }
+                i.resolve(JSObject(Update.state(c).toString()))
+            } catch (e: Throwable) { if (e !is Update.Say) Log.w(c, "update_failed", "why" to (e.message ?: e.javaClass.simpleName).take(80)); i.reject(if (e is Update.Say) e.message else if (x.kind == "look") "Could not look for a new version. Check your internet." else "The update could not be downloaded. Try again.") }
+        }
+    }
     @Command fun appSettings(i: Invoke) { settings(); i.resolve() }
 
     /** Turns the recorder on after setup, or changes how it starts. */

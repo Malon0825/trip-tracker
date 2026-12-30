@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte"; import "@fontsource-variable/figtree"; import "./glass.css"; import "./app.css";
-  import { api, phone, start, setCurrency, log, dayName, why, isApp, type State, type Phone, type DayView, type Photo, type Row } from "./lib/bridge";
+  import { api, phone, start, setCurrency, log, dayName, why, isApp, type State, type Phone, type Up, type DayView, type Photo, type Row } from "./lib/bridge";
   import { DayMap } from "./lib/map"; import { lens, setLens, watchFrames, lensState } from "./lib/lens"; import { toast, say, layer, calm } from "./lib/ui.svelte";
   import Ic from "./lib/Ic.svelte"; import Day from "./Day.svelte"; import Habits from "./Habits.svelte"; import Memories from "./Memories.svelte"; import Setup from "./Setup.svelte"; import Settings from "./Settings.svelte"; import Viewer from "./Viewer.svelte";
   let s = $state<State>()!, ph = $state<Phone>()!, view = $state<DayView | null>(null), fail = $state("");
@@ -24,8 +24,11 @@
   function insets() { const r = document.documentElement.style; r.setProperty("--st", `${ph.top ?? 0}px`); r.setProperty("--sb", `${ph.bottom ?? 0}px`); plain = plain || ph.transparency === false; }
   async function later() {
     // photos and the other phone, after the day is already on screen
-    try { if (ph.photos) { const p = await phone("photos"); if (p.added) await refresh(); } if (s.paired) { const r = await api("sync", { wifi: ph.wifi }); if (r.state === "unpaired") say(`${them} ended the pairing. Sharing has stopped.`); await refresh(); } } catch {}
+    try { if (ph.photos) { const p = await phone("photos"); if (p.added) await refresh(); } if (s.paired) { const r = await api("sync", { wifi: ph.wifi }); if (r.state === "unpaired") say("The pairing ended. Sharing has stopped."); await refresh(); } } catch {}
+    // a new version installs by itself where Android allows it. Where it needs a tap, say so once each time the app starts
+    try { if (isApp && !told) { const u = await phone<Up>("update", { kind: "look" }); if (u.latest && !u.silent) { told = true; say(`Version ${u.latest} is ready.`, () => openSettings("about"), "Update"); } } } catch {}
   }
+  let told = false;
   onMount(() => {
     const err = (m: string, at = "") => log("ui_crash", { message: m.slice(0, 160), at: at.slice(0, 160) }, "error");
     addEventListener("error", (e) => err(String(e.message), `${e.filename?.split("/").pop()}:${e.lineno}`)); addEventListener("unhandledrejection", (e) => err(String((e as PromiseRejectionEvent).reason)));
@@ -65,6 +68,6 @@
       {#if photos}<Viewer {...photos} {s} {them} rows={view?.day.rows ?? []} {placeName} close={() => shut()} reload={async () => { await load(view?.day.date, true); if (s.paired) api("sync", { wifi: ph.wifi }).catch(() => {}); }} />{/if}
       {#if settings}<Settings {s} {ph} {them} {section} {take} setPhone={(p) => (ph = p)} close={() => { settings = false; refresh(); }} {pause} setPlain={(v) => (plain = v)} />{/if}
     {:else}<Setup {s} {ph} {take} setPhone={(p) => (ph = p)} done={async () => { await refresh(); await load(); later(); }} />{/if}
-    <div class="toast glass" class:hid={!toast.on} role="status"><span class="grow">{toast.text}</span>{#if toast.undo}<button class="btn" onclick={() => { toast.on = false; toast.undo?.(); }}>Undo</button>{:else}<button class="icb" aria-label="Dismiss" onclick={() => (toast.on = false)}><Ic n="x" /></button>{/if}</div>
+    <div class="toast glass" class:hid={!toast.on} role="status"><span class="grow">{toast.text}</span>{#if toast.undo}<button class="btn" onclick={() => { toast.on = false; toast.undo?.(); }}>{toast.label}</button>{:else}<button class="icb" aria-label="Dismiss" onclick={() => (toast.on = false)}><Ic n="x" /></button>{/if}</div>
   {/if}
 </main>

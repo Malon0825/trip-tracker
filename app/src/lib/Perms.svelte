@@ -1,7 +1,7 @@
 <script lang="ts">
   import { phone, why, isApp, type Phone } from "./bridge"; import { say } from "./ui.svelte"; import Ic from "./Ic.svelte";
   let { ph, setPhone, glass = false }: { ph: Phone; setPhone: (p: Phone) => void; glass?: boolean } = $props();
-  const L: [keyof Phone, string, string, string][] = [["location", "pin", "Location", "To draw where you went"], ["always", "day", "All the time", "So it works while the app is closed"], ["activity", "walk", "Activity", "Tells driving from walking, saves battery"], ["photos", "memories", "Photos", "From your normal camera app"], ["notifications", "bell", "Notifications", "Shows when recording, with Pause"], ["battery", "battery", "Battery", "Lets it wake for each trip"]];
+  const L: [keyof Phone, string, string, string][] = [["location", "pin", "Location", "To draw where you went"], ["always", "day", "All the time", "So it works while the app is closed"], ["activity", "walk", "Activity", "Tells driving from walking, saves battery"], ["photos", "memories", "Photos", "From your normal camera app"], ["notifications", "bell", "Notifications", "Shows when recording, with Pause"], ["battery", "battery", "Battery", "Lets it wake for each trip"], ["updates", "check", "Updates", "Lets new versions install by themselves"]];
   async function tap(k: string) {
     if (ph[k as keyof Phone]) return say("Already on.");
     if (k === "always" && !ph.location) return say("Turn on Location first.");

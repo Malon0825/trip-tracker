@@ -6,7 +6,9 @@ export type Pt = [number, number, number];
 export type Day = { n: number; date: string; weekday: string; tz: number; from: number; to: number; rows: Row[]; tracks: [Pt[], Pt[]]; est: [[number, number][], [number, number][]]; together: { a: number; b: number; lat: number; lng: number; pickup: string | null }[]; together_min: number; out: [number, number]; m: [number, number]; spend: [number, number]; question: string | null; live: boolean; loose_photos: Photo[] };
 export type DayView = { text: { title: string; brief: string; by: string }; empty: boolean; first: boolean; prev: string | null; next: string | null; notes: { mine: string | null; theirs: string | null }; edited: number[]; day: Day };
 export type State = { setup: boolean; theme: "red" | "pink"; themed: boolean; nick: string; partner: string | null; paired: boolean; relay: string; today: string; currency: string; ai: { on: boolean; has_key: boolean; model: string; cap: number; cost: number }; photos_wifi: boolean; lens: string; tiles: string; mode: string; paused: boolean; partner_paused: boolean; synced: number; sync_error: string | null; unpaired_by: string | null; partner_seen: number; places: { count: number; ready: boolean; asked: boolean }; home: boolean; undo: boolean; version: string };
-export type Phone = { notifications: boolean; activity: boolean; location: boolean; always: boolean; photos: boolean; battery: boolean; location_on: boolean; play: boolean; paused: boolean; recording: boolean; enabled: boolean; mode: string; wifi: boolean; model: string; maker: string; android: string; sdk: number; transparency: boolean; currency: string; top?: number; bottom?: number };
+export type Phone = { notifications: boolean; activity: boolean; location: boolean; always: boolean; photos: boolean; battery: boolean; location_on: boolean; play: boolean; paused: boolean; recording: boolean; enabled: boolean; mode: string; wifi: boolean; model: string; maker: string; android: string; sdk: number; transparency: boolean; updates: boolean; currency: string; top?: number; bottom?: number };
+
+export type Up = { current: string; latest: string; ready: boolean; allowed: boolean; auto: boolean; silent: boolean; mb: number; percent: number; busy: boolean; looked: number };
 
 const app = isTauri();
 let dir = "";
@@ -15,11 +17,12 @@ export async function api<T = any>(cmd: string, args: Record<string, unknown> = 
   const r = await fetch("/api", { method: "POST", body: JSON.stringify({ cmd, args }) }).then((x) => x.json());
   if (r.error) throw r.error; return r.ok;
 }
-const fake: Phone = { notifications: false, activity: false, location: false, always: false, photos: false, battery: false, location_on: true, play: true, paused: false, recording: false, enabled: false, mode: "auto", wifi: true, model: "PC", maker: "PC", android: "-", sdk: 0, transparency: true, currency: "PHP" };
+const fake: Phone = { notifications: false, activity: false, location: false, always: false, photos: false, battery: false, location_on: true, play: true, paused: false, recording: false, enabled: false, mode: "auto", wifi: true, model: "PC", maker: "PC", android: "-", sdk: 0, transparency: true, updates: false, currency: "PHP" };
 export async function phone<T = any>(cmd: string, args: Record<string, unknown> = {}): Promise<T> {
   if (app) return invoke("phone", { cmd, args });
   if (cmd === "status") return { ...fake } as T;
   if (cmd === "ask") (fake as any)[args.kind as string] = true;
+  if (cmd === "update") return { current: "-", latest: "", ready: false, allowed: false, auto: true, silent: false, mb: 0, percent: -1, busy: false, looked: 0 } as T;
   return { added: 0, saved: true, code: "", file: "" } as T;
 }
 export const isApp = app;
