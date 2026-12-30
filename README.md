@@ -61,7 +61,7 @@ Tauri 2, Rust, Kotlin and Svelte. You need Node, Rust with the Android targets, 
 npm ci
 cargo test -p od-core                    # the rules that turn points into days
 bash tools/make-key.sh                   # once: your own signing key, never committed
-bash tools/build-apk.sh 0.2.10 2010      # writes test-out/app.apk
+bash tools/build-apk.sh 0.2.11 2011      # writes test-out/app.apk
 ```
 
 | Folder | What is in it |
